@@ -11,17 +11,11 @@ const config = {
   owner: 'KokkoYume',           // chỉ nhận lệnh từ tên này
   loginPassword: '13112007',    // mật khẩu mặc định cho mọi bot
   reconnectDelay: 1000,
-  joinGap: 1000,               // bot sau vào cách bot trước bao nhiêu ms (0 = vào cùng lúc)
+  joinGap: 15000,                   // bot sau vào cách bot trước bao nhiêu ms (0 = vào cùng lúc)
   debug: false,                 // true = in toàn bộ chat của server ([SV]) để debug
 
-  // ----- Tự động tham gia sự kiện NOEL -----
-  noelAuto: true,               // true = thấy thông báo "/noel join" thì tự gõ
-  noelCooldown: 30000,          // ms, chống gõ lặp lại nhiều lần cho cùng 1 thông báo
-  noelDelayMin: 500,            // mỗi bot trễ ngẫu nhiên từ min...
-  noelDelayMax: 3000,           // ...đến max ms để không spam cùng lúc
-
   // Danh sách bot. Mỗi bot có thể có password / autoJoin riêng (không bắt buộc).
-  accounts: [
+    accounts: [
     { username: 'KokkoYume_1' },
     { username: 'KokkoYume_2' },
     { username: 'KokkoYume_3' },
@@ -32,55 +26,104 @@ const config = {
     { username: 'KokkoYume_8' },
     { username: 'KokkoYume_9' },
     { username: 'KokkoYume_10' },
-    //{ username: 'KokkoYume_11' },
-    //{ username: 'KokkoYume_12' },
-   // { username: 'KokkoYume_13' },
-    //{ username: 'KokkoYume_14' },
-    //{ username: 'KokkoYume_15' },
-    //{ username: 'KokkoYume_16' },
-    //{ username: 'KokkoYume_17' },
-   // { username: 'KokkoYume_18' },
-    //{ username: 'KokkoYume_19' },
-    //{ username: 'KokkoYume_20' },
-    //{ username: 'KokkoYume_21' },
-    //{ username: 'KokkoYume_22' },
-    //{ username: 'KokkoYume_23' },
-    //{ username: 'KokkoYume_24' },
-    //{ username: 'KokkoYume_25' },
-    //{ username: 'KokkoYume_26' },
-    //{ username: 'KokkoYume_27' },
-    //{ username: 'KokkoYume_28' },
-    //{ username: 'KokkoYume_29' },
-    //{ username: 'KokkoYume_30' },
-    //{ username: 'KokkoYume_31' },
-    //{ username: 'KokkoYume_32' },
-    //{ username: 'KokkoYume_33' },
-    //{ username: 'KokkoYume_34' },
-    //{ username: 'KokkoYume_35' },
-    //{ username: 'KokkoYume_36' },
-    //{ username: 'KokkoYume_37' },
-    //{ username: 'KokkoYume_38' },
-    //{ username: 'KokkoYume_39' },
-    //{ username: 'KokkoYume_40' },
-    //{ username: 'KokkoYume_41' },
-    //{ username: 'KokkoYume_42' },
-    //{ username: 'KokkoYume_43' },
-    //{ username: 'KokkoYume_44' },
-    //{ username: 'KokkoYume_45' },
-    //{ username: 'KokkoYume_46' },
-    //{ username: 'KokkoYume_47' },
-    //{ username: 'KokkoYume_48' },
-    //{ username: 'KokkoYume_49' },
-    //{ username: 'KokkoYume_50' },
+    { username: 'KokkoYume_11' },
+    { username: 'KokkoYume_12' },
+    { username: 'KokkoYume_13' },
+    { username: 'KokkoYume_14' },
+    { username: 'KokkoYume_15' },
+    { username: 'KokkoYume_16' },
+    { username: 'KokkoYume_17' },
+    { username: 'KokkoYume_18' },
+    { username: 'KokkoYume_19' },
+    { username: 'KokkoYume_20' },
+    { username: 'KokkoYume_21' },
+    { username: 'KokkoYume_22' },
+    { username: 'KokkoYume_23' },
+    { username: 'KokkoYume_24' },
+    { username: 'KokkoYume_25' },
+    { username: 'KokkoYume_26' },
+    { username: 'KokkoYume_27' },
+    { username: 'KokkoYume_28' },
+    { username: 'KokkoYume_29' },
+    { username: 'KokkoYume_30' },
+    { username: 'KokkoYume_31' },
+    { username: 'KokkoYume_32' },
+    { username: 'KokkoYume_33' },
+    { username: 'KokkoYume_34' },
+    { username: 'KokkoYume_35' },
+    { username: 'KokkoYume_36' },
+    { username: 'KokkoYume_37' },
+    { username: 'KokkoYume_38' },
+    { username: 'KokkoYume_39' },
+    { username: 'KokkoYume_40' },
+    { username: 'KokkoYume_41' },
+    { username: 'KokkoYume_42' },
+    { username: 'KokkoYume_43' },
+    { username: 'KokkoYume_44' },
+    { username: 'KokkoYume_45' },
+    { username: 'KokkoYume_46' },
+    { username: 'KokkoYume_47' },
+    { username: 'KokkoYume_48' },
+    { username: 'KokkoYume_49' },
+    { username: 'KokkoYume_50' },
+    { username: 'KokkoYume_51' },
+    { username: 'KokkoYume_52' },
+    { username: 'KokkoYume_53' },
+    { username: 'KokkoYume_54' },
+    { username: 'KokkoYume_55' },
+    { username: 'KokkoYume_56' },
+    { username: 'KokkoYume_57' },
+    { username: 'KokkoYume_58' },
+    { username: 'KokkoYume_59' },
+    { username: 'KokkoYume_60' },
+    { username: 'KokkoYume_61' },
+    { username: 'KokkoYume_62' },
+    { username: 'KokkoYume_63' },
+    { username: 'KokkoYume_64' },
+    { username: 'KokkoYume_65' },
+    { username: 'KokkoYume_66' },
+    { username: 'KokkoYume_67' },
+    { username: 'KokkoYume_68' },
+    { username: 'KokkoYume_69' },
+    { username: 'KokkoYume_70' },
+    { username: 'KokkoYume_71' },
+    { username: 'KokkoYume_72' },
+    { username: 'KokkoYume_73' },
+    { username: 'KokkoYume_74' },
+    { username: 'KokkoYume_75' },
+    { username: 'KokkoYume_76' },
+    { username: 'KokkoYume_77' },
+    { username: 'KokkoYume_78' },
+    { username: 'KokkoYume_79' },
+    { username: 'KokkoYume_80' },
+    { username: 'KokkoYume_81' },
+    { username: 'KokkoYume_82' },
+    { username: 'KokkoYume_83' },
+    { username: 'KokkoYume_84' },
+    { username: 'KokkoYume_85' },
+    { username: 'KokkoYume_86' },
+    { username: 'KokkoYume_87' },
+    { username: 'KokkoYume_88' },
+    { username: 'KokkoYume_89' },
+    { username: 'KokkoYume_90' },
+    { username: 'KokkoYume_91' },
+    { username: 'KokkoYume_92' },
+    { username: 'KokkoYume_93' },
+    { username: 'KokkoYume_94' },
+    { username: 'KokkoYume_95' },
+    { username: 'KokkoYume_96' },
+    { username: 'KokkoYume_97' },
+    { username: 'KokkoYume_98' },
+    { username: 'KokkoYume_99' },
+    { username: 'KokkoYume_100' },
   ],
-
   // Chuỗi bước mặc định sau khi vào server (cách nhau 3 giây)
   autoJoin: [
     '/survival',
     'click 22',                 // ô đếm từ 0: ô thứ 23 tính từ 1 = 22
-//    'wait 1000',
-//    '/warp bequan',
-//    'walk forward 7',
+    'wait 1000',
+    '/warp bequan',
+    'walk forward 7',
   ]
 }
 // ==============================================
@@ -116,7 +159,6 @@ class Bot {
     this.chatQueue = []
     this.chatBusy = false
     this.nextDelay = null        // thời gian chờ vào lại do lệnh !rejoin đặt (ms)
-    this.lastNoel = 0            // lần cuối tự gõ /noel join (chống lặp)
   }
 
   log(...a) { console.log(`[${this.name}]`, ...a) }
@@ -273,20 +315,6 @@ class Bot {
     if (this.bot && this.bot.pathfinder) this.bot.pathfinder.setGoal(null)
   }
 
-  // ---------- Tự động tham gia sự kiện NOEL ----------
-  // Thông báo mẫu: "NOEL xxx KHAI MỞ TUYẾT PHONG (CÒN 60s) — /noel join ĐỒNG HÀNH (+5% ...)!"
-  async autoNoel(b, text) {
-    const now = Date.now()
-    if (now - this.lastNoel < config.noelCooldown) return
-    if (this.bot !== b || !b.entity) return
-    this.lastNoel = now
-    const wait = config.noelDelayMin + Math.random() * (config.noelDelayMax - config.noelDelayMin)
-    await sleep(wait)
-    if (this.bot !== b || !b.entity) return
-    this.log('[NOEL] Thấy thông báo -> /noel join')
-    this.say('/noel join')
-  }
-
   // ---------- Xử lý lệnh của owner ----------
   // fromChat = true: tin chat công khai (chỉ nhận lệnh bắt đầu bằng "!")
   async handle(message, fromChat = false) {
@@ -326,12 +354,6 @@ class Bot {
         this.stopFollow()
         this.stopMoving()
         return this.log('[+] Đã dừng')
-      case 'noel': { // !noel on | !noel off | !noel (chạy /noel join ngay)
-        const a = arg.toLowerCase()
-        if (a === 'on') { config.noelAuto = true; return this.log('[+] Bật tự động /noel join') }
-        if (a === 'off') { config.noelAuto = false; return this.log('[+] Tắt tự động /noel join') }
-        return this.say('/noel join')
-      }
       case 'rejoin':
       case 'rc': { // !rejoin | !rejoin 60 (out 60 giây rồi vào lại)
         const sec = parseInt(arg)
@@ -344,7 +366,7 @@ class Bot {
         this.say('Tam biet!')
         return setTimeout(() => { if (this.bot) this.bot.quit() }, 1500)
       case 'help':
-        return this.say('!say !walk !turn !use !click !wait !jump !do !join !noel !follow !unfollow !stop !rejoin !quit')
+        return this.say('!say !walk !turn !use !click !wait !jump !do !join !follow !unfollow !stop !rejoin !quit')
       default: return this.say('Lenh khong ton tai. Go !help')
     }
   }
@@ -404,14 +426,6 @@ class Bot {
 
     b.on('messagestr', async (text) => {
       if (config.debug && text.trim()) this.log('[SV]', text)
-
-      // Tự động /noel join khi server thông báo sự kiện
-      // (đặt TRƯỚC đoạn login, vì đoạn login sẽ return khi đã đăng nhập)
-      if (config.noelAuto && /\/noel\s+join/i.test(text) && /noel/i.test(text)) {
-        this.autoNoel(b, text)
-        return
-      }
-
       if (loggedIn || !this.password) return
       const t = text.toLowerCase()
       if (t.includes('/register') || t.includes('đăng ký')) {
@@ -474,8 +488,6 @@ config.accounts.forEach((acc, i) => {
 //   @KokkoYume_1 xin chao   -> chỉ bot đó nói "xin chao"
 //   /spawn                  -> tất cả bot chạy lệnh /spawn
 //   @24 !rejoin 60          -> bot 24 out 60 giây rồi vào lại
-//   !noel off / !noel on    -> tắt / bật tự động /noel join
-//   !noel                   -> tất cả bot gõ /noel join ngay
 const rl = readline.createInterface({ input: process.stdin })
 rl.on('line', (line) => {
   const { target, text } = parseTarget(line)
