@@ -1,9 +1,12 @@
 const mineflayer = require('mineflayer')
 const { pathfinder, Movements, goals } = require('mineflayer-pathfinder')
 const readline = require('readline')
+const path = require('path')
 
-// ================== CẤU HÌNH ==================
-const config = {
+// ================== CẤU HÌNH CHUNG ==================
+const MAX_BOTS = 20             // giới hạn cứng, tối đa 20 bot
+
+const base = {
   host: 'luckyvn.com',
   port: 25565,
   version: '1.21.4',            // false = tự dò
@@ -11,41 +14,58 @@ const config = {
   owner: 'KokkoYume',           // chỉ nhận lệnh từ tên này
   loginPassword: '13112007',    // mật khẩu mặc định cho mọi bot
   reconnectDelay: 1000,
-  joinGap: 15000,                   // bot sau vào cách bot trước bao nhiêu ms (0 = vào cùng lúc)
   debug: false,                 // true = in toàn bộ chat của server ([SV]) để debug
+  noelCooldown: 30000,          // ms, chống gõ lặp lại nhiều lần cho cùng 1 thông báo
+  noelDelayMin: 500,            // mỗi bot trễ ngẫu nhiên từ min...
+  noelDelayMax: 3000            // ...đến max ms để không spam cùng lúc
+}
 
-  // Danh sách bot. Mỗi bot có thể có password / autoJoin riêng (không bắt buộc).
-    accounts: [
-    { username: 'KokkoYume_1' },
-    { username: 'KokkoYume_2' },
-    { username: 'KokkoYume_3' },
-    { username: 'KokkoYume_4' },
-    { username: 'KokkoYume_5' },
-    { username: 'KokkoYume_6' },
-    { username: 'KokkoYume_7' },
-    { username: 'KokkoYume_8' },
-    { username: 'KokkoYume_9' },
-    { username: 'KokkoYume_10' },
-    { username: 'KokkoYume_11' },
-    { username: 'KokkoYume_12' },
-    { username: 'KokkoYume_13' },
-    { username: 'KokkoYume_14' },
-    { username: 'KokkoYume_15' },
-    { username: 'KokkoYume_16' },
-    { username: 'KokkoYume_17' },
-    { username: 'KokkoYume_18' },
-    { username: 'KokkoYume_19' },
-    { username: 'KokkoYume_20' },
-  ],
-  // Chuỗi bước mặc định sau khi vào server (cách nhau 3 giây)
+// Tạo danh sách KokkoYume_from ... KokkoYume_to (tối đa MAX_BOTS con)
+const makeAccounts = (from, to) => {
+  const count = Math.max(0, Math.min(to - from + 1, MAX_BOTS))
+  return Array.from({ length: count }, (_, i) => ({ username: `KokkoYume_${from + i}` }))
+}
+
+// ================== PROFILE SỐ 1 (1.js hoặc: node bot.js 1) ==================
+const profile1 = {
+  joinGap: 1000,                // bot sau vào cách bot trước bao nhiêu ms
+  noelAuto: true,               // thấy thông báo "/noel join" thì tự gõ
+  accounts: makeAccounts(1, 20),
   autoJoin: [
     '/survival',
     'click 22',                 // ô đếm từ 0: ô thứ 23 tính từ 1 = 22
+  ]
+}
+
+// ================== PROFILE SỐ 2 (2.js hoặc: node bot.js 2) ==================
+const profile2 = {
+  joinGap: 15000,
+  noelAuto: false,
+  accounts: makeAccounts(1, 20),
+  autoJoin: [
+    '/survival',
+    'click 22',
     'wait 1000',
     '/warp bequan',
     'walk forward 7',
   ]
 }
+
+// ================== CHỌN PROFILE ==================
+// Ưu tiên tham số: node bot.js 2 ; nếu không có thì lấy theo tên file (1.js / 2.js)
+const fileName = path.basename(__filename, '.js')
+const choice = process.argv[2] || fileName
+const profiles = { '1': profile1, '2': profile2 }
+const picked = profiles[choice]
+if (!picked) {
+  console.log(`[!] Không biết dùng cấu hình nào (tên file/tham số: "${choice}").`)
+  console.log(`    Hãy đặt tên file là 1.js hoặc 2.js, hoặc chạy: node ${path.basename(__filename)} 1|2`)
+  process.exit(1)
+}
+
+const config = { ...base, ...picked }
+config.accounts = config.accounts.slice(0, MAX_BOTS)   // chốt chặn cuối cùng
+console.log(`[*] Dùng cấu hình số ${choice}: ${config.accounts.length} bot, joinGap ${config.joinGap}ms, noelAuto=${config.noelAuto}`)
 // ==============================================
 
 const STEP_CMDS = ['say', 'use', 'click', 'close', 'jump', 'wait', 'walk', 'turn']
@@ -79,6 +99,7 @@ class Bot {
     this.chatQueue = []
     this.chatBusy = false
     this.nextDelay = null        // thời gian chờ vào lại do lệnh !rejoin đặt (ms)
+    this.lastNoel = 0            // lần cuối tự gõ /noel join (chống lặp)
   }
 
   log(...a) { console.log(`[${this.name}]`, ...a) }
@@ -235,6 +256,20 @@ class Bot {
     if (this.bot && this.bot.pathfinder) this.bot.pathfinder.setGoal(null)
   }
 
+  // ---------- Tự động tham gia sự kiện NOEL ----------
+  // Thông báo mẫu: "NOEL xxx KHAI MỞ TUYẾT PHONG (CÒN 60s) — /noel join ĐỒNG HÀNH (+5% ...)!"
+  async autoNoel(b, text) {
+    const now = Date.now()
+    if (now - this.lastNoel < config.noelCooldown) return
+    if (this.bot !== b || !b.entity) return
+    this.lastNoel = now
+    const wait = config.noelDelayMin + Math.random() * (config.noelDelayMax - config.noelDelayMin)
+    await sleep(wait)
+    if (this.bot !== b || !b.entity) return
+    this.log('[NOEL] Thấy thông báo -> /noel join')
+    this.say('/noel join')
+  }
+
   // ---------- Xử lý lệnh của owner ----------
   // fromChat = true: tin chat công khai (chỉ nhận lệnh bắt đầu bằng "!")
   async handle(message, fromChat = false) {
@@ -274,6 +309,12 @@ class Bot {
         this.stopFollow()
         this.stopMoving()
         return this.log('[+] Đã dừng')
+      case 'noel': { // !noel on | !noel off | !noel (chạy /noel join ngay)
+        const a = arg.toLowerCase()
+        if (a === 'on') { config.noelAuto = true; return this.log('[+] Bật tự động /noel join') }
+        if (a === 'off') { config.noelAuto = false; return this.log('[+] Tắt tự động /noel join') }
+        return this.say('/noel join')
+      }
       case 'rejoin':
       case 'rc': { // !rejoin | !rejoin 60 (out 60 giây rồi vào lại)
         const sec = parseInt(arg)
@@ -286,7 +327,7 @@ class Bot {
         this.say('Tam biet!')
         return setTimeout(() => { if (this.bot) this.bot.quit() }, 1500)
       case 'help':
-        return this.say('!say !walk !turn !use !click !wait !jump !do !join !follow !unfollow !stop !rejoin !quit')
+        return this.say('!say !walk !turn !use !click !wait !jump !do !join !noel !follow !unfollow !stop !rejoin !quit')
       default: return this.say('Lenh khong ton tai. Go !help')
     }
   }
@@ -346,6 +387,14 @@ class Bot {
 
     b.on('messagestr', async (text) => {
       if (config.debug && text.trim()) this.log('[SV]', text)
+
+      // Tự động /noel join khi server thông báo sự kiện (chỉ khi noelAuto = true)
+      // (đặt TRƯỚC đoạn login, vì đoạn login sẽ return khi đã đăng nhập)
+      if (config.noelAuto && /\/noel\s+join/i.test(text) && /noel/i.test(text)) {
+        this.autoNoel(b, text)
+        return
+      }
+
       if (loggedIn || !this.password) return
       const t = text.toLowerCase()
       if (t.includes('/register') || t.includes('đăng ký')) {
@@ -407,7 +456,9 @@ config.accounts.forEach((acc, i) => {
 //   @2 !walk forward 5      -> chỉ bot số 2
 //   @KokkoYume_1 xin chao   -> chỉ bot đó nói "xin chao"
 //   /spawn                  -> tất cả bot chạy lệnh /spawn
-//   @24 !rejoin 60          -> bot 24 out 60 giây rồi vào lại
+//   @20 !rejoin 60          -> bot 20 out 60 giây rồi vào lại
+//   !noel off / !noel on    -> tắt / bật tự động /noel join
+//   !noel                   -> tất cả bot gõ /noel join ngay
 const rl = readline.createInterface({ input: process.stdin })
 rl.on('line', (line) => {
   const { target, text } = parseTarget(line)
